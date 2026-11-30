@@ -17,7 +17,7 @@ export const pool = new Pool(
         host: process.env.PGHOST || "localhost",
         port: Number(process.env.PGPORT) || 5432,
         user: process.env.PGUSER || "postgres",
-        password: process.env.PGPASSWORD || "Sami",
+        password: process.env.PGPASSWORD || "root",
         database: process.env.PGDATABASE || "university_ems",
         ssl: process.env.PGSSL === "true" ? { rejectUnauthorized: false } : false,
       }

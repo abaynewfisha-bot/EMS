@@ -46,6 +46,20 @@ CREATE INDEX IF NOT EXISTS idx_employees_department ON employees(department_id);
 CREATE INDEX IF NOT EXISTS idx_employees_status ON employees(status);
 CREATE INDEX IF NOT EXISTS idx_employees_name ON employees(first_name, last_name);
 
+CREATE TABLE IF NOT EXISTS users (
+  id            SERIAL PRIMARY KEY,
+  employee_id   INTEGER UNIQUE REFERENCES employees(id) ON DELETE SET NULL,
+  username      VARCHAR(80) NOT NULL UNIQUE,
+  email         VARCHAR(160) NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role          VARCHAR(30) NOT NULL DEFAULT 'Staff'
+                  CHECK (role IN ('Admin', 'HR Manager', 'Manager', 'Staff')),
+  is_active     BOOLEAN NOT NULL DEFAULT TRUE,
+  last_login_at TIMESTAMPTZ,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS attendance (
   id          SERIAL PRIMARY KEY,
   employee_id INTEGER NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
@@ -158,20 +172,6 @@ CREATE TRIGGER trg_employees_updated_at
   BEFORE UPDATE ON employees
   FOR EACH ROW
   EXECUTE FUNCTION set_updated_at();
-
-CREATE TABLE IF NOT EXISTS users (
-  id            SERIAL PRIMARY KEY,
-  employee_id   INTEGER UNIQUE REFERENCES employees(id) ON DELETE SET NULL,
-  username      VARCHAR(80) NOT NULL UNIQUE,
-  email         VARCHAR(160) NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,
-  role          VARCHAR(30) NOT NULL DEFAULT 'Staff'
-                  CHECK (role IN ('Admin', 'HR Manager', 'Manager', 'Staff')),
-  is_active     BOOLEAN NOT NULL DEFAULT TRUE,
-  last_login_at TIMESTAMPTZ,
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
 
 CREATE TABLE IF NOT EXISTS refresh_tokens (
   id          SERIAL PRIMARY KEY,
