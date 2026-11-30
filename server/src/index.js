@@ -15,6 +15,7 @@ import actorsRouter from "./routes/actors.js";
 import salaryRouter from "./routes/salary.js";
 import auditRouter from "./routes/audit.js";
 import emergencyContactsRouter from "./routes/emergencyContacts.js";
+import authRouter from "./routes/auth.js";
 
 dotenv.config();
 
@@ -29,6 +30,7 @@ const origins = (process.env.CORS_ORIGIN || "http://localhost:5173")
 app.use(cors({ origin: origins }));
 app.use(express.json());
 app.use(morgan("dev"));
+app.use("/api/auth", authRouter);
 
 app.get("/api/health", async (_req, res) => {
   try {

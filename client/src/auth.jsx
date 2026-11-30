@@ -16,18 +16,39 @@ export function AuthProvider({ children }) {
     }
   });
 
-  const login = (username, password) => {
-    if (username === CREDENTIALS.username && password === CREDENTIALS.password) {
-      const nextUser = { username, name: "Admin User", role: "HR Manager" };
+  const login = async (username, password) => {
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) return { ok: false, error: body.error || "Login failed." };
+
+      const nextUser = body.user;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextUser));
+      localStorage.setItem("token", body.accessToken);
+      localStorage.setItem("refreshToken", body.refreshToken);
       setUser(nextUser);
       return { ok: true };
+    } catch {
+      return { ok: false, error: "Cannot reach the server." };
     }
-    return { ok: false, error: "Invalid username or password." };
   };
 
-  const logout = () => {
+  const logout = async () => {
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (refreshToken) {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken }),
+      }).catch(() => {});
+    }
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem("token");
+    localStorage.removeItem("refreshToken");
     setUser(null);
   };
 

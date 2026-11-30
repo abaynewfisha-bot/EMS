@@ -15,7 +15,7 @@ export default function Login() {
 
   if (user) return <Navigate to="/" replace />;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -25,7 +25,7 @@ export default function Login() {
     }
 
     setSubmitting(true);
-    const result = login(username.trim(), password);
+    const result = await login(username.trim(), password);
     setSubmitting(false);
 
     if (result.ok) navigate("/", { replace: true });

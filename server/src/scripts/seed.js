@@ -1,4 +1,13 @@
+import crypto from "node:crypto";
 import { pool } from "../db.js";
+
+const passwordHash = `pbkdf2$100000$university-ems$${crypto.pbkdf2Sync(
+  "admin123",
+  "university-ems",
+  100000,
+  32,
+  "sha256"
+).toString("hex")}`;
 
 const departments = [
   { name: "Computer Science", code: "CS", head: "Dr. Amina Yusuf", location: "Block A, Floor 2", description: "Software, AI and systems research." },
@@ -133,7 +142,8 @@ async function seed() {
 
     await client.query(
       `INSERT INTO users (username, email, password_hash, role)
-       VALUES ('admin', 'admin@uni.edu', 'seed-placeholder-change-me', 'Admin')`
+       VALUES ('admin', 'admin@uni.edu', $1, 'Admin')`,
+      [passwordHash]
     );
 
     const leaveTypes = [
